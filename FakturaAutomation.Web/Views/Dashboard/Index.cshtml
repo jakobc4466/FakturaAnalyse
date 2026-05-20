@@ -1,0 +1,226 @@
+﻿@model List<FakturaAutomation.Web.Models.InvoiceMatchRowViewModel>
+@{
+    ViewData["Title"] = "Dashboard";
+    string SF(string k) => (ViewBag.StatusFilter as string ?? "Alle") == k ? "selected" : "";
+}
+
+@if (TempData["Toast"] is string msg)
+{
+    <div class="alert alert-info">@msg</div>
+}
+
+<!-- Top-kort -->
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon bg-success bg-opacity-10 p-3 ">
+                    <i class="bi bi-check-lg text-success fs-3"></i>
+                </div>
+                <div>
+                    <div class="small text-muted">OK til betaling</div>
+                    <div class="fs-4 fw-semibold">@ViewBag.Ok</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon bg-warning bg-opacity-10 p-3 rounded">
+                    <i class="bi bi-exclamation-triangle text-warning fs-3"></i>
+                </div>
+                <div>
+                    <div class="small text-muted">Manuel tjek</div>
+                    <div class="fs-4 fw-semibold">@ViewBag.Manual</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon bg-secondary bg-opacity-10 p-3 rounded">
+                    <i class="bi bi-file-earmark-text text-secondary fs-3"></i>
+                </div>
+                <div>
+                    <div class="small text-muted">Uploadet i alt</div>
+                    <div class="fs-4 fw-semibold">@ViewBag.Total</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-3">
+        <div class="card p-3 h-100">
+            <div class="d-flex align-items-center gap-3">
+                <div class="icon bg-primary bg-opacity-10 p-3 rounded">
+                    <i class="bi bi-percent text-primary fs-3"></i>
+                </div>
+                <div>
+                    <div class="small text-muted">Automatisk godkendelsesrate</div>
+                    <div class="fs-4 fw-semibold">@ViewBag.AutoRate %</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Handlingslinje -->
+<div class="d-flex align-items-center gap-3 mb-3">
+    <form asp-action="FetchInvoicesFromEmail" method="post">
+        <button type="submit" class="btn btn-primary">
+            Hent fakturaer fra e-mail
+        </button>
+    </form>
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger mt-3 align-content-center">@TempData["ErrorMessage"]</div>
+            }
+            @if (TempData["SuccesMessage"] != null)
+            {
+                <div class="alert alert-success mt-3 align-content-center">@TempData["SuccesMessage"]</div>
+            }
+
+
+    <form method="get" class="d-flex align-items-center gap-2 ms-auto">
+        <select name="statusFilter" class="form-select w-auto">
+            <option value="Alle"
+                    selected="@((ViewBag.StatusFilter as string ?? "Alle") == "Alle")">Status</option>
+
+            <option value="OK"
+                    selected="@((ViewBag.StatusFilter as string) == "OK")">OK</option>
+
+            <option value="Manuel tjek"
+                    selected="@((ViewBag.StatusFilter as string) == "Manuel tjek")">Manuel tjek</option>
+
+            <option value="Uploadet"
+                    selected="@((ViewBag.StatusFilter as string) == "Uploadet")">Uploadet</option>
+        </select>
+
+        <button class="btn btn-outline-secondary" type="submit">Filtrér</button>
+    </form>
+</div>
+
+<!-- Tabel -->
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Booking-ID</th>
+                <th>Kundefaktura</th>
+                <th>Leverandørfaktura</th>
+                <th>Profit pr. nat</th>
+                <th>Status</th>
+                <th>Dato</th>
+                <th>Handlinger</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                var row = Model[i];
+                var rowClass = row.Status == "OK" ? "table-success-subtle"
+                : row.Status == "Manuel tjek" ? "table-warning-subtle" : "";
+                <tr class="@rowClass">
+                    <td class="fw-semibold">@row.BookingId</td>
+                        <td>
+                            <div class="fw-semibold">@(!string.IsNullOrWhiteSpace(row.CustomerInvoiceId) ? row.CustomerInvoiceId : "—")</div>
+                            <div class="text-muted small">@row.CustomerAmount.ToString("N0") kr</div>
+                            @if (!string.IsNullOrWhiteSpace(row.CustomerFileUrl))
+                            {
+                                <div>
+                                    <a asp-controller="Home"
+                                       asp-action="GetInvoice"
+                                       asp-route-id="@row.InvoiceId">
+                                        Åbn fil
+                                    </a>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(row.SupplierInvoiceId))
+                            {
+                                <div class="fw-semibold">@row.SupplierInvoiceId</div>
+                            }
+                            else
+                            {
+                                <div class="fw-semibold">—</div>
+                            }
+
+                            <div class="text-muted small">
+                                @(row.SupplierAmount.HasValue
+                                    ? row.SupplierAmount.Value.ToString("N0") + " kr"
+                                    : "—")
+                            </div>
+
+                            @if (row.SupplierInvoiceDbId.HasValue && !string.IsNullOrWhiteSpace(row.SupplierFileUrl))
+                            {
+                                <div>
+                                    <a asp-controller="Home"
+                                       asp-action="GetInvoice"
+                                       asp-route-id="@row.SupplierInvoiceDbId">
+                                        Åbn fil
+                                    </a>
+                                </div>
+                            }
+                        </td>
+                        <td>
+                            @(row.ProfitPerNight.HasValue
+                                ? row.ProfitPerNight.Value.ToString("N2") + " kr"
+                                : "—")
+                        </td>
+                        <td>
+                            @if (row.Status == "OK")
+                            {
+                                <span class="badge bg-success-subtle text-success-emphasis">OK til betaling</span>
+                            }
+                            else if (row.Status == "Manuel tjek")
+                            {
+                                <span class="badge bg-warning-subtle text-warning-emphasis">Manuel tjek</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary-subtle text-secondary-emphasis">Uploadet</span>
+                            }
+                        </td>
+                        <td>@row.CreatedAt.ToString("dd-MM-yyyy")</td>
+                        <td>
+                            <a asp-controller="Dashboard"
+                               asp-action="Details"
+                               asp-route-id="@row.InvoiceId"
+                               class="btn btn-sm btn-link">
+                                Vis detaljer
+                            </a>
+
+                            <a class="btn btn-success rounded-circle">
+                                <i class="bi bi-box-arrow-down"></i>
+                            </a>
+
+                            <button type="submit"
+                                    form="deleteForm-@row.InvoiceId"
+                                    class="btn btn-sm btn-outline-danger"
+                                    title="Slet"
+                                    onclick="return confirm('Er du sikker på, at du vil slette fakturaerne?');">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@for (var i = 0; i < Model.Count; i++)
+{
+    var row = Model[i];
+    <form id="deleteForm-@row.InvoiceId"
+          method="post"
+          asp-action="Delete"
+          asp-route-id="@row.InvoiceId">
+        @Html.AntiForgeryToken()
+    </form>
+}

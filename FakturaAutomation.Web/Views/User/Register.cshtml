@@ -1,0 +1,32 @@
+﻿@model FakturaAutomation.Web.Models.UserRegistrationModel
+@* Umut *@
+<div class="d-flex flex-column align-items-center justify-content-start min-vh-100 bg-light-subtle">
+
+
+    <div class="card shadow-lg p-5 border-0 mt-5" style="max-width: 420px; width: 100%;">
+
+
+        <form asp-action="CreateUsers" method="post">
+            <div class="text-start">
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">Brugernavn</label>
+                <input asp-for="Username" class="form-control form-control-lg" placeholder="brugernavn" required>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Adgangskode</label>
+                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="adgangskode" required>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">Gentag adgangskode</label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control form-control-lg" placeholder="gentag adgangskode" required>
+            </div>
+
+            </div>
+
+            <a href="/User/Login" class="btn btn-lg w-100 my-2 p-1 border rounded">Login med eksisterende bruger</a>
+            <button type="submit" class="btn btn-dark btn-lg w-100">Opret bruger</button>
+        </form>
+    </div>
+</div>

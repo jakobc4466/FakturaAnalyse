@@ -1,0 +1,84 @@
+﻿@* Umut *@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - FakturaFlow</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<body class="bg-transparent">
+
+    <!-- Header -->
+    <header class="bg-white text-center shadow-sm py-4 border-bottom">
+        <div class="d-inline-flex align-items-center gap-3">
+            <img src="~/images/image-removebg-preview (3).png" alt="FakturaFlow ikon"
+                 class="img-fluid" style="height: 60px;">
+            <h1 class="fs-1 fw-normal mb-0">
+                Faktura<span class="fw-bolder text-black">Flow</span>
+            </h1>
+        </div>
+    </header>
+
+    @if (!(currentController == "User" && (currentAction == "Login" || currentAction == "Register")))
+    {
+        <nav class="navbar navbar-expand-lg navbar-light bg-transparent border-bottom shadow-sm">
+            <div class="container-fluid justify-content-center">
+                <ul class="navbar-nav d-flex flex-row gap-4">
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 @IsActive("/Dashboard")"
+                           asp-controller="Dashboard" asp-action="Index">
+                            <i class="bi bi-speedometer2 fs-5 text-success"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 @IsActive("/Upload")"
+                           asp-controller="Home" asp-action="Upload">
+                            <i class="bi bi-upload fs-5 text-success"></i>
+                            <span>Upload faktura</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 @IsActive("/Audit")"
+                           asp-controller="Audit" asp-action="Index">
+                            <i class="bi bi-journal-text fs-5 text-success"></i>
+                            <span>Audit log</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link d-flex align-items-center gap-2 @IsActive("/Settings")"
+                           asp-controller="Settings" asp-action="Index">
+                            <i class="bi bi-gear fs-5 text-success"></i>
+                            <span>Indstillinger</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    }
+
+    <main class="container-fluid p-4">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>
+
+@functions {
+    string IsActive(string startsWith)
+    {
+        var path = Context.Request.Path.Value ?? "";
+        return path.StartsWith(startsWith, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+    }
+}

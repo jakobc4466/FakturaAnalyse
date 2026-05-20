@@ -1,0 +1,25 @@
+﻿@model FakturaAutomation.Web.Models.UserLoginModel
+@* Umut *@
+<div class="d-flex flex-column align-items-center justify-content-start min-vh-100 bg-light-subtle">
+
+
+    <div class="card shadow-lg p-5 border-0 mt-5" style="max-width: 420px; width: 100%;">
+
+
+        <form asp-action="Authenticate" method="post">
+            <div class="text-start">
+            <div class="mb-3">
+                <label asp-for="Username" class="form-label">Brugernavn</label>
+                <input asp-for="Username" class="form-control form-control-lg" placeholder="brugernavn" required>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Adgangskode</label>
+                <input asp-for="Password" type="password" class="form-control form-control-lg" placeholder="adgangskode" required>
+            </div>
+            </div>
+
+            <button type="submit" class="btn btn-dark btn-lg w-100">Login</button>
+        </form>
+    </div>
+</div>

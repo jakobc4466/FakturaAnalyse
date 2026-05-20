@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <UserSecretsId>d0c55c4f-84f3-4a5d-86ae-c7ffe1aafc80</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0" />
+    <PackageReference Include="xunit" Version="2.7.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.7" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FakturaAutomation.Domain\FakturaAutomation.Domain.csproj" />
+    <ProjectReference Include="..\FakturaAutomation.Application\FakturaAutomation.Application.csproj" />
+    <ProjectReference Include="..\FakturaAutomation.Infrastructure\FakturaAutomation.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,44 @@
+﻿@* Jakob *@
+@model IReadOnlyList<FakturaAutomation.Web.Models.AuditEntryViewModel>
+@{
+    ViewData["Title"] = "Audit log";
+}
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Seneste hændelser</h2>
+        <span class="text-muted">@Model.Count poster</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Tidspunkt</th>
+                    <th scope="col">Handling</th>
+                    <th scope="col">Detaljer</th>
+                    <th scope="col">Correlation Id</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-5">Ingen audit logs endnu.</td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var entry in Model)
+                    {
+                        <tr>
+                            <td class="text-nowrap">@entry.OccurredAt.ToString("dd-MM-yyyy HH:mm:ss")</td>
+                            <td>@entry.Action</td>
+                            <td class="text-break small">@entry.Details</td>
+                            <td class="text-muted">@entry.CorrelationId</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

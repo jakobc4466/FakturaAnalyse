@@ -1,0 +1,121 @@
+﻿@* Umut *@
+@model FakturaAutomation.Web.Models.InvoiceDetailsViewModel
+
+<div class="d-flex justify-content-center gap-4 mt-4">
+
+    <button class="btn btn-outline-secondary">Tilbage til dashboard</button>
+
+    <button class="btn btn-success">Godkend</button>
+
+</div>
+
+<hr />
+
+<table class="table table-bordered text-center align-middle">
+
+    <thead class="table-light">
+        <tr>
+            <th>Booking ID</th>
+            <th>Leverandør faktura</th>
+            <th>Kunde faktura</th>
+            <th>Difference</th>
+            <th>Profit pr. nat</th>
+            <th>Check-in</th>
+            <th>Check-out</th>
+            <th>Nætter</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        <tr>
+
+
+            <td>@Model.BookingId</td>
+
+            <td>
+                @{
+                    var supplier = Model.RelatedInvoices
+                    .OrderBy(x => x.Amount)
+                    .FirstOrDefault();
+                }
+                @if (supplier != null)
+                {
+                    <div>@supplier.InvoiceNumber</div>
+                    <div class="text-muted">@supplier.Amount.ToString("N2") kr</div>
+                }
+                else
+                {
+                    <span class="text-muted">Ingen</span>
+                }
+            </td>
+
+ 
+            <td>
+                @{
+                    var customer = Model.RelatedInvoices
+                    .OrderByDescending(x => x.Amount)
+                    .FirstOrDefault();
+                }
+                @if (customer != null)
+                {
+                    <div>@customer.InvoiceNumber</div>
+                    <div class="text-muted">@customer.Amount.ToString("N2") kr</div>
+                }
+                else
+                {
+                    <span class="text-muted">Ingen</span>
+                }
+            </td>
+
+       
+            <td>
+                @Model.Difference.ToString("N2") kr
+            </td>
+
+  
+            <td>
+                @Model.ProfitPerNight.ToString("N2") kr
+            </td>
+
+         
+            <td>@Model.CheckIn.ToString("dd-MM-yyyy")</td>
+
+      
+            <td>@Model.CheckOut.ToString("dd-MM-yyyy")</td>
+
+       
+            <td>@Model.Nights</td>
+        </tr>
+    </tbody>
+</table>
+
+<div class="card text-center">
+    <h3>Sådan er det beregnet</h3>
+
+    <p>
+        Leverandør: @Model.LowerAmount.ToString("N2") kr<br />
+        Kunde: @Model.HigherAmount.ToString("N2") kr
+    </p>
+
+    <p>
+        Difference: @Model.Difference.ToString("N2") kr
+    </p>
+
+    <p>
+        Antal gæster: @Model.AmountOfPeople <br />
+        Antal nætter: @Model.Nights <br />
+    </p>
+
+    <p>
+        Profit pr. nat pr. person: <strong>@Model.ProfitPerNight.ToString("N2") kr</strong>
+    </p>
+
+    <p>
+        Kilde til pris: <strong>@(!string.IsNullOrWhiteSpace(Model.SourceHint) ? Model.SourceHint : "Ikke angivet")</strong>
+    </p>
+
+    <p>
+        Formel: (difference / guests / nights)
+        = @Model.ProfitPerNight.ToString("N2") kr
+    </p>
+</div>

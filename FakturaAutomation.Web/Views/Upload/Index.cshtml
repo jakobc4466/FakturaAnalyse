@@ -1,0 +1,67 @@
+﻿@* Umut *@
+@{
+    ViewData["Title"] = "Upload Faktura";
+}
+<div class="d-flex flex-column align-items-center justify-content-start min-vh-100 bg-light-subtle">
+
+
+    <div class="card shadow-lg p-5 border-0 mt-5" style="max-width: 420px; width: 100%;">
+
+
+        <form asp-action="Upload" asp-controller="Home" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <input type="file" name="file" accept="application/pdf" class="form-control" required />
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-outline-secondary btn-lg w-100">Analyser faktura</button>
+            </div>
+        </form>
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger mt-3 align-content-center">@TempData["ErrorMessage"]</div>
+        }
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success mt-3 align-content-center">@TempData["SuccessMessage"]</div>
+        }
+
+        @*
+    <h2>Vælg de filer du vil analysere</h2>
+
+<form asp-action="GetInvoice" asp-controller="Home" method="get">
+    <select name="id" class="form-select w-50 mb-3" required>
+        <option value="">-- Vælg faktura --</option>
+        @foreach (var invoice in invoices)
+        {
+            <option value="@invoice.InvoiceId">
+                @invoice.InvoiceNumber (@invoice.InvoiceDate.ToShortDateString())
+            </option>
+        }
+    </select>
+</form>
+
+<script>
+	function fetchInvoices() {
+		fetch('/Home/FetchInvoicesFromEmail')
+			.then(response => {
+				if (response.ok) {
+					return response.text();
+				} else {
+					throw new Error('Network response was not ok.');
+				}
+			})
+			.then(data => {
+				alert('Fakturaer hentet succesfuldt!');
+				location.reload();
+			})
+			.catch(error => {
+				alert('Der opstod en fejl under hentning af fakturaer: ' + error.message);
+			});
+	}
+</script>
+*@
+
+
+
